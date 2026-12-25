@@ -1,0 +1,14 @@
+{
+  "name": "Alih Aksara Minangkabau",
+  "short_name": "Aksara Minang",
+  "description": "Alih aksara Latin ke aksara Minangkabau versi tabel Tambo Alam (belum ada di Unicode) dan sebaliknya.",
+  "lang": "id",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fcf7f4",
+  "theme_color": "#a3241c",
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
