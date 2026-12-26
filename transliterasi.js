@@ -36,7 +36,7 @@
   const latinRapi = t => t.replace(/(?<=^|[\s\p{L}'^])\.([eE])/gu, (m, b) => b === 'E' ? 'É' : 'é');
 
   // Memecah teks menjadi suku kata: [{a: aksara, l: bacaan Latin, k: keterangan, kosong: true bila belum ada hurufnya}]
-  function analisis(teks, { spasi = true } = {}) {
+  function analisisInti(teks, { spasi = true } = {}) {
     let t = siapkan(teks).match(TOKEN) || [];
     if (!spasi) t = t.filter(x => !(x === ' ' || x === '\t' || x === '\u00a0' || x === '-'));
     const seg = [];
@@ -82,6 +82,22 @@
     return seg.map(s => ({ a: s.a, l: s.l, k: s.k.filter(Boolean).join(' + '), kosong: s.kosong }));
   }
 
+  // Tulis sesuai ucapan (pilihan, bawaannya mati): dua vokal yang bertemu disambung bunyi peluncur seperti
+  // ucapannya: i/é + vokal disisipi y (setiap → setiyap, siapa → siyapa), u/o + vokal disisipi w
+  // (keluarga → keluwarga, doa → dowa). Pilihan diatur dengan aturUcapan(true) atau opsi { ucapan: true }.
+  let ucapanAktif = false;
+  const aturUcapan = v => (ucapanAktif = !!v);
+  function sesuaiUcapan(teks) {
+    return String(teks).normalize('NFC')
+      // Aksara Minangkabau belum punya huruf ya, jadi hanya peluncur w yang disisipkan
+      .replace(/([uūUŪ])(?=[aeioéèêĕāīōAEIOÉÈÊĔ])/gu, '$1w')
+      .replace(/([oōOŌ])(?=[aeéèAEÉÈ])/gu, '$1w');
+  }
+  function analisis(teks, opsi = {}) {
+    const ucapan = opsi && typeof opsi.ucapan === 'boolean' ? opsi.ucapan : ucapanAktif;
+    return analisisInti(ucapan ? sesuaiUcapan(teks) : teks, opsi);
+  }
+
   function alihAksara(teks, opsi) {
     return analisis(teks, opsi).map(s => s.a).join('');
   }
@@ -112,6 +128,6 @@
     hakCipta: '© 2026 Mahesa Muhammad Elba'
   });
 
-  root.AksaraMinang = { alihAksara, analisis, balik, siapkan, latinRapi, KONS, KOSONG, VOKAL, A, MATI, NAMA_VOKAL, TENTANG };
+  root.AksaraMinang = { aturUcapan, sesuaiUcapan, get ucapan() { return ucapanAktif; }, alihAksara, analisis, balik, siapkan, latinRapi, KONS, KOSONG, VOKAL, A, MATI, NAMA_VOKAL, TENTANG };
   if (typeof module !== 'undefined') module.exports = root.AksaraMinang;
 })(typeof window !== 'undefined' ? window : globalThis);
